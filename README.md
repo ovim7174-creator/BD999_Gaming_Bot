@@ -1,26 +1,13 @@
-# BD999 Gaming
+# BD077 live Firestore setup
 
-Next.js gaming and social web app: home, login/register, player profile, voice rooms, wallet, ranking, gifts, VIP, families, and staff panels.
+The app's realtime hooks use Firestore `onSnapshot` listeners for online users, room documents/member subcollections, participant messages, wallets, gift transactions, VIP, rankings, families, notifications, and the admin analytics dashboard. Deploy the included `firestore.rules` before testing. Rules intentionally restrict private messages, wallets, VIP documents, notifications, and staff data.
 
-## Local development
+## Required setup
 
-```bash
-cp .env.example .env.local
-# Fill in Firebase and (for voice) LiveKit values.
-npm install
-npm run dev
-```
+1. Configure Firebase Web values in `.env.local` / Vercel environment as documented in `.env.example`.
+2. Enable Firebase Authentication and Firestore; create collections with the documented fields used by the app.
+3. Deploy `firestore.rules`. Assign admin/moderator custom claims only from a trusted server.
+4. Provide a persistent wallet ledger and trusted server-side write paths for room presence/membership, gift transactions, VIP, rankings, and notifications. Client listeners are read-only for financial and privileged data.
+5. Presence writes a Firestore heartbeat about every 30 seconds; `onlineUntil` expires after 90 seconds. Firestore cannot guarantee immediate offline detection after a browser/device crash. For production-grade multi-device presence, use Firebase Realtime Database `onDisconnect` and mirror status to Firestore.
 
-## Firebase setup
-
-1. Create a Firebase project, enable Email/Password Authentication, and create Firestore.
-2. Add the `NEXT_PUBLIC_FIREBASE_*` settings to `.env.local` (or deployment environment variables).
-3. Deploy `firestore.rules` using the Firebase CLI: `firebase deploy --only firestore:rules`.
-4. Configure Firebase Admin credentials as server-only environment variables: `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL`, and `FIREBASE_ADMIN_PRIVATE_KEY`.
-5. Set staff custom claims from a trusted, access-controlled server process. This application deliberately provides no client-side role escalation.
-
-Gifts debit the sender's server-managed wallet atomically. Wallet funding and VIP purchases are not implemented as free client actions; connect a payment processor and add verified webhook fulfillment before enabling sales. Family creation/joining is processed on the server. Review and adapt Firestore rules to your deployment needs.
-
-## Live voice
-
-Create a LiveKit project. Set `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (server-only) and `NEXT_PUBLIC_LIVEKIT_URL`. The token route verifies Firebase ID tokens before issuing a room-scoped, one-hour token. HTTPS and a configured LiveKit deployment are required for production.
+Dashboard snapshots read the listed collections and calculate counts on the client; this is appropriate for a small admin dataset. Large deployments should maintain trusted aggregate analytics documents with Cloud Functions and listen to those documents instead of downloading every record. Revenue is only an estimate from stored wallet/gift fields, not accounting data.
