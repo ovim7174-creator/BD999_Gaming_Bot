@@ -1,0 +1,3 @@
+import { auth } from '@/lib/firebase';
+import type { ModuleKey } from '@/lib/module-service';
+export async function runModuleAction(moduleKey:ModuleKey,action:'create'|'join'|'leave'|'react'|'resolve'|'status',payload:{recordId?:string;title?:string;description?:string}){const user=auth.currentUser;if(!user)throw new Error('Please sign in first.');const token=await user.getIdToken();const response=await fetch('/api/modules',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({moduleKey,action,...payload})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not complete the action.');return result as {message:string}}

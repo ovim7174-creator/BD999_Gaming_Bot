@@ -1,0 +1,3 @@
+'use client';
+import { useState } from 'react';
+export function GiftAnimationStage({effect,title}:{effect:string;title:string}){const [combo,setCombo]=useState(0);return <section className={`giftStage ${effect?'playing':''}`} aria-live="polite"><div className="giftAura"/><div className="giftParticle">{title.toLowerCase().includes('rocket')?'🚀':'🎁'}</div><div className="giftStageCopy"><label>BD077 EFFECT PREVIEW</label><h2>{effect?'Effect launched':'Gift animation studio'}</h2><p>Original lightweight room overlay preview · audio-only experience</p></div><button className="button outline" onClick={()=>setCombo(v=>v+1)}>Send combo ×{combo+1}</button>{combo>0&&<b className="comboBadge">COMBO ×{combo}</b>}</section>}

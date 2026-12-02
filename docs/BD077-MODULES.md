@@ -1,0 +1,5 @@
+# BD077 modules and access
+
+Feature workspace modules use `moduleRecords` snapshots for live activity and server-verified API writes. Persisted feature-specific collections are `families`, `relationships`, `pkBattles`, `discoverListings`, `moments`, `giftTransactions`, `giftCatalog`, `giftAnimations`, `rocketLaunches`, `frames`, `uidDecorations`, `agencies`, `coinSellerRequests`, `events`, `games`, `ownerAudit`, and `superAdminAudit`.
+
+Deploy the updated `firestore.rules` and configure Firebase client + Admin environment. Privileged route access checks Firebase custom claims: `owner`, `superAdmin`, `agency`, and `coinSeller`; set claims only from a trusted process. Owner and Super Admin workspaces are separate and restricted. Feature data writes go through the authenticated `/api/modules` route and are mirrored to the feature collection. Some business operations (payments, real coin settlement, moderation workflows, copyrighted animations, CP consent verification, live PK scoring) require dedicated providers/policies and are intentionally not represented as fulfilled transactions. Gift effects are original CSS motion previews, not imported SVGA/MP4 assets.
