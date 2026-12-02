@@ -1,0 +1,4 @@
+'use client';
+import {useState} from 'react';import {auth} from '@/lib/firebase';
+export default function Checkout(){const [msg,setMsg]=useState('');async function activate(){const user=auth.currentUser;if(!user){setMsg('Sign in to continue.');return}setMsg('Connect a payment provider to securely activate VIP. Do not grant paid membership from the browser.')}
+return <div className="wrap"><header className="pageHead"><label>VIP MEMBERSHIP</label><h1>Secure checkout</h1><p>VIP subscriptions must be purchased through a configured payment provider.</p></header><section className="panel"><p>Checkout is not enabled. Your account will not be charged and no VIP status is granted.</p><button className="button gold" onClick={activate}>Continue to payment setup</button>{msg&&<p className="notice">{msg}</p>}</section></div>}
